@@ -1,0 +1,126 @@
+{
+  "version": "2026.12.31-1",
+  "cards": [
+    {
+      "id": "r_loot_1",
+      "name": "黄金の海賊",
+      "class": "ロイヤル",
+      "cost": 2,
+      "attack": 2,
+      "defense": 2,
+      "storm": false,
+      "ward": false,
+      "rush": false,
+      "removalPower": 0,
+      "aoePower": 0,
+      "isFinisher": false,
+      "tags": ["財宝", "連携"]
+    },
+    {
+      "id": "r_loot_2",
+      "name": "財宝の砲撃手",
+      "class": "ロイヤル",
+      "cost": 4,
+      "attack": 4,
+      "defense": 3,
+      "storm": false,
+      "ward": false,
+      "rush": false,
+      "removalPower": 5,
+      "aoePower": 0,
+      "isFinisher": false,
+      "tags": ["財宝", "除去"]
+    },
+    {
+      "id": "r_loot_3",
+      "name": "覇道の財宝王",
+      "class": "ロイヤル",
+      "cost": 6,
+      "attack": 6,
+      "defense": 5,
+      "storm": true,
+      "ward": false,
+      "rush": false,
+      "removalPower": 0,
+      "aoePower": 0,
+      "isFinisher": true,
+      "tags": ["財宝", "疾走"]
+    },
+    {
+      "id": "d_ramp_1",
+      "name": "竜の託宣",
+      "class": "ドラゴン",
+      "cost": 2,
+      "attack": 0,
+      "defense": 0,
+      "tags": ["ランプ"]
+    },
+    {
+      "id": "d_ramp_2",
+      "name": "灼熱のブレス",
+      "class": "ドラゴン",
+      "cost": 5,
+      "attack": 0,
+      "defense": 0,
+      "aoePower": 5,
+      "tags": ["AoE", "除去"]
+    },
+    {
+      "id": "d_ramp_3",
+      "name": "天翔ける竜帝",
+      "class": "ドラゴン",
+      "cost": 8,
+      "attack": 8,
+      "defense": 7,
+      "storm": true,
+      "ward": true,
+      "isFinisher": true,
+      "tags": ["疾走", "守護"]
+    },
+    {
+      "id": "w_spell_1",
+      "name": "運命の導き",
+      "class": "ウィッチ",
+      "cost": 3,
+      "attack": 0,
+      "defense": 0,
+      "tags": ["スペル"]
+    },
+    {
+      "id": "w_spell_2",
+      "name": "紅蓮の魔弾",
+      "class": "ウィッチ",
+      "cost": 4,
+      "attack": 0,
+      "defense": 0,
+      "removalPower": 6,
+      "tags": ["除去", "スペル"]
+    }
+  ],
+  "archetypes": [
+    {
+      "id": "loot_royal",
+      "name": "財宝ロイヤル",
+      "class": "ロイヤル",
+      "signatureCardIds": ["r_loot_1", "r_loot_2", "r_loot_3"],
+      "signatureTags": ["財宝"],
+      "watchCards": ["覇道の財宝王 (6PP 6/5)", "財宝の砲撃手 (4PP 4/3)"]
+    },
+    {
+      "id": "ramp_dragon",
+      "name": "ランプドラゴン",
+      "class": "ドラゴン",
+      "signatureCardIds": ["d_ramp_1", "d_ramp_2", "d_ramp_3"],
+      "signatureTags": ["ランプ", "AoE"],
+      "watchCards": ["灼熱のブレス (5PP 0/0)", "天翔ける竜帝 (8PP 8/7)"]
+    },
+    {
+      "id": "spell_witch",
+      "name": "スペルウィッチ",
+      "class": "ウィッチ",
+      "signatureCardIds": ["w_spell_1", "w_spell_2"],
+      "signatureTags": ["スペル"],
+      "watchCards": ["紅蓮の魔弾 (4PP 0/0)"]
+    }
+  ]
+}
