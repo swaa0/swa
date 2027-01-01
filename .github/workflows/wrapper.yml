@@ -6,6 +6,8 @@ on:
 jobs:
   wrapper:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -13,8 +15,12 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
-      - name: Create wrapper files
-        run: gradle wrapper --gradle-version 8.9 --distribution-type bin
+      - name: Create wrapper files in temp dir
+        run: |
+          mkdir -p /tmp/gw
+          cd /tmp/gw
+          gradle wrapper --gradle-version 8.9 --distribution-type bin
+          cp -r /tmp/gw/gradlew /tmp/gw/gradlew.bat /tmp/gw/gradle "$GITHUB_WORKSPACE/"
       - name: Commit wrapper to main
         run: |
           git config user.name "github-actions[bot]"
