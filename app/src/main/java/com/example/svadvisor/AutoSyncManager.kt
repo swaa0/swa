@@ -128,8 +128,22 @@ class AutoSyncManager(private val context: Context) {
         val archetypes = mutableListOf<ArchetypeDef>()
         val archArray = root.optJSONArray("archetypes") ?: JSONArray()
         for (i in 0 until archArray.length()) {
-            val obj = archArray.optJSONObject(i) ?: continue
-            val id = obj.optString("id").ifBlank { continue }
+            val obj = archArray.optJSONObject(i)
+            if (obj != null) {
+                val id = obj.optString("id")
+                if (id.isNotBlank()) {
+                    archetypes.add(
+                        ArchetypeDef(
+                            id = id,
+                            name = obj.optString("name", id),
+                            clazz = obj.optString("class", "ニュートラル"),
+                            signatureCardIds = obj.optJSONArray("signatureCardIds").toStringList().toSet(),
+                            signatureTags = obj.optJSONArray("signatureTags").toStringList().toSet(),
+                            watchCards = obj.optJSONArray("watchCards").toStringList()
+                        )
+                    )
+               }
+            }
             archetypes.add(
                 ArchetypeDef(
                     id = id,
