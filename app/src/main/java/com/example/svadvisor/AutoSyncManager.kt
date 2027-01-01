@@ -171,10 +171,40 @@ class AutoSyncManager(private val context: Context) {
         return out
     }
 
-    private fun defaultBundle(): CatalogBundle {
+        private fun defaultBundle(): CatalogBundle {
         val fallbackCards = listOf(
             CardDef("r_loot_1", "黄金の海賊", "ロイヤル", 2, 2, 2, tags = listOf("財宝", "連携")),
             CardDef("r_loot_2", "財宝の砲撃手", "ロイヤル", 4, 4, 3, removalPower = 5, tags = listOf("財宝", "除去")),
             CardDef("r_loot_3", "覇道の財宝王", "ロイヤル", 6, 6, 5, storm = true, isFinisher = true, tags = listOf("財宝", "疾走")),
             CardDef("d_ramp_1", "竜の託宣", "ドラゴン", 2, 0, 0, tags = listOf("ランプ")),
-            CardDef("d_ramp_2", "灼熱のブレス", "ドラゴン", 5, 0, 0, aoePower = 5, tags = listOf
+            CardDef("d_ramp_2", "灼熱のブレス", "ドラゴン", 5, 0, 0, aoePower = 5, tags = listOf("AoE", "除去")),
+            CardDef("d_ramp_3", "天翔ける竜帝", "ドラゴン", 8, 8, 7, storm = true, isFinisher = true, tags = listOf("疾走", "バースト")),
+            CardDef("n_ward_1", "守護の番兵", "ニュートラル", 3, 2, 4, ward = true, tags = listOf("守護"))
+        ).associateBy { it.id }
+
+        val fallbackArchetypes = listOf(
+            ArchetypeDef(
+                id = "loot_royal",
+                name = "財宝ロイヤル",
+                clazz = "ロイヤル",
+                signatureCardIds = setOf("r_loot_1", "r_loot_2", "r_loot_3"),
+                signatureTags = setOf("財宝", "連携"),
+                watchCards = listOf("財宝の砲撃手(除去)", "覇道の財宝王(疾走)")
+            ),
+            ArchetypeDef(
+                id = "ramp_dragon",
+                name = "ランプドラゴン",
+                clazz = "ドラゴン",
+                signatureCardIds = setOf("d_ramp_1", "d_ramp_2", "d_ramp_3"),
+                signatureTags = setOf("ランプ", "AoE"),
+                watchCards = listOf("灼熱のブレス(全体除去)", "天翔ける竜帝(バースト)")
+            )
+        )
+
+        return CatalogBundle(
+            version = "builtin-1",
+            cards = fallbackCards,
+            archetypes = fallbackArchetypes
+        )
+    }
+}
