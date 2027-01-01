@@ -56,17 +56,21 @@ class AutoSyncManager(private val context: Context) {
         loadCachedImmediately()
 
         for (urlStr in SOURCE_URLS) {
-            val fetched = fetchText(urlStr) ?: continue
-            val parsed = runCatching { parseCatalogJson(fetched) }.getOrNull() ?: continue
-            runCatching { cacheFile.writeText(fetched) }
-            cachedBundle = parsed
-            lastStatus = SyncStatus(
-                state = "自動同期完了",
-                cardCount = parsed.cards.size,
-                archetypeCount = parsed.archetypes.size,
-                version = parsed.version
-            )
-            return@withContext lastStatus
+            val fetched = fetchText(urlStr)
+            if (fetched != null) {
+                val parsed = runCatching { parseCatalogJson(fetched) }.getOrNull()
+                if (parsed != null) {
+                    runCatching { cacheFile.writeText(fetched) }
+                    cachedBundle = parsed
+                    lastStatus = SyncStatus(
+                        state = "自動同期完了",
+                        cardCount = parsed.cards.size,
+                        archetypeCount = parsed.archetypes.size,
+                        version = parsed.version
+                    )
+                    return@withContext lastStatus
+                }
+            }
         }
 
         lastStatus = SyncStatus(
@@ -104,25 +108,29 @@ class AutoSyncManager(private val context: Context) {
         val cardsMap = linkedMapOf<String, CardDef>()
         val cardsArray = root.optJSONArray("cards") ?: JSONArray()
         for (i in 0 until cardsArray.length()) {
-            val obj = cardsArray.optJSONObject(i) ?: continue
-            val id = obj.optString("id").ifBlank { continue }
-            val def = CardDef(
-                id = id,
-                name = obj.optString("name", id),
-                clazz = obj.optString("class", "ニュートラル"),
-                cost = obj.optInt("cost", 1),
-                attack = obj.optInt("attack", 1),
-                defense = obj.optInt("defense", 1),
-                storm = obj.optBoolean("storm", false),
-                ward = obj.optBoolean("ward", false),
-                rush = obj.optBoolean("rush", false),
-                removalPower = obj.optInt("removalPower", 0),
-                aoePower = obj.optInt("aoePower", 0),
-                isFinisher = obj.optBoolean("isFinisher", false),
-                tags = obj.optJSONArray("tags").toStringList(),
-                isProvisional = false
-            )
-            cardsMap[id] = def
+            val obj = cardsArray.optJSONObject(i)
+            if (obj != null) {
+                val id = obj.optString("id")
+                if (id.isNotBlank()) {
+                    val def = CardDef(
+                        id = id,
+                        name = obj.optString("name", id),
+                        clazz = obj.optString("class", "ニュートラル"),
+                        cost = obj.optInt("cost", 1),
+                        attack = obj.optInt("attack", 1),
+                        defense = obj.optInt("defense", 1),
+                        storm = obj.optBoolean("storm", false),
+                        ward = obj.optBoolean("ward", false),
+                        rush = obj.optBoolean("rush", false),
+                        removalPower = obj.optInt("removalPower", 0),
+                        aoePower = obj.optInt("aoePower", 0),
+                        isFinisher = obj.optBoolean("isFinisher", false),
+                        tags = obj.optJSONArray("tags").toStringList(),
+                        isProvisional = false
+                    )
+                    cardsMap[id] = def
+                }
+            }
         }
 
         val archetypes = mutableListOf<ArchetypeDef>()
@@ -142,19 +150,8 @@ class AutoSyncManager(private val context: Context) {
                             watchCards = obj.optJSONArray("watchCards").toStringList()
                         )
                     )
-               }
+                }
             }
-            
-            archetypes.add(
-                ArchetypeDef(
-                    id = id,
-                    name = obj.optString("name", id),
-                    clazz = obj.optString("class", "ニュートラル"),
-                    signatureCardIds = obj.optJSONArray("signatureCardIds").toStringList().toSet(),
-                    signatureTags = obj.optJSONArray("signatureTags").toStringList().toSet(),
-                    watchCards = obj.optJSONArray("watchCards").toStringList()
-                )
-            )
         }
 
         return CatalogBundle(
@@ -180,34 +177,4 @@ class AutoSyncManager(private val context: Context) {
             CardDef("r_loot_2", "財宝の砲撃手", "ロイヤル", 4, 4, 3, removalPower = 5, tags = listOf("財宝", "除去")),
             CardDef("r_loot_3", "覇道の財宝王", "ロイヤル", 6, 6, 5, storm = true, isFinisher = true, tags = listOf("財宝", "疾走")),
             CardDef("d_ramp_1", "竜の託宣", "ドラゴン", 2, 0, 0, tags = listOf("ランプ")),
-            CardDef("d_ramp_2", "灼熱のブレス", "ドラゴン", 5, 0, 0, aoePower = 5, tags = listOf("AoE", "除去")),
-            CardDef("d_ramp_3", "天翔ける竜帝", "ドラゴン", 8, 8, 7, storm = true, isFinisher = true, tags = listOf("疾走", "フィニッシャー")),
-            CardDef("n_ward_1", "守護の番兵", "ニュートラル", 3, 2, 4, ward = true, tags = listOf("守護"))
-        ).associateBy { it.id }
-
-        val fallbackArchetypes = listOf(
-            ArchetypeDef(
-                id = "loot_royal",
-                name = "財宝ロイヤル",
-                clazz = "ロイヤル",
-                signatureCardIds = setOf("r_loot_1", "r_loot_2", "r_loot_3"),
-                signatureTags = setOf("財宝", "連携"),
-                watchCards = listOf("財宝の砲撃手(除去)", "覇道の財宝王(疾走)")
-            ),
-            ArchetypeDef(
-                id = "ramp_dragon",
-                name = "ランプドラゴン",
-                clazz = "ドラゴン",
-                signatureCardIds = setOf("d_ramp_1", "d_ramp_2", "d_ramp_3"),
-                signatureTags = setOf("ランプ", "AoE"),
-                watchCards = listOf("灼熱のブレス(全体除去)", "天翔ける竜帝(バースト)")
-            )
-        )
-
-        return CatalogBundle(
-            version = "builtin-1",
-            cards = fallbackCards,
-            archetypes = fallbackArchetypes
-        )
-    }
-}
+            CardDef("d_ramp_2", "灼熱のブレス", "ドラゴン", 5, 0, 0, aoePower = 5, tags = listOf
