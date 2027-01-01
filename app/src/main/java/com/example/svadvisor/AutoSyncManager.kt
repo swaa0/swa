@@ -144,6 +144,7 @@ class AutoSyncManager(private val context: Context) {
                     )
                }
             }
+            
             archetypes.add(
                 ArchetypeDef(
                     id = id,
